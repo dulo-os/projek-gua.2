@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Love Test Machine 💖</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #0f0c1b;
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* Kartu Utama */
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 40px 30px;
+            border-radius: 24px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            color: #ff477e;
+            margin-bottom: 15px;
+        }
+
+        p {
+            color: #ccc;
+            font-size: 1rem;
+            margin-bottom: 25px;
+        }
+
+        /* Tombol Utama */
+        button {
+            padding: 12px 28px;
+            font-size: 1rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #ff477e, #ff5c8a);
+            color: white;
+            box-shadow: 0 5px 15px rgba(255, 71, 126, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: scale(1.05);
+        }
+
+        /* Tampilan Love Meter (Sesi 1) */
+        .meter-container {
+            display: none;
+            margin-top: 20px;
+        }
+
+        .heart-loader {
+            font-size: 3rem;
+            animation: beat 0.6s infinite alternate;
+            margin-bottom: 10px;
+        }
+
+        @keyframes beat {
+            to { transform: scale(1.2); }
+        }
+
+        .number-display {
+            font-size: 3.5rem;
+            font-weight: bold;
+            color: #ff477e;
+            margin-bottom: 10px;
+        }
+
+        /* Tampilan Kuis (Sesi 2) */
+        .quiz-container {
+            display: none;
+        }
+
+        .btn-group {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin-top: 20px;
+            min-height: 80px;
+        }
+
+        #btn-no {
+            background-color: #333;
+            color: #aaa;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        
+        <div id="step-1">
+            <h1>Cek Kadar Cinta 🔍</h1>
+            <p>Klik tombol di bawah ini buat mendeteksi seberapa besar rasa sayang kamu ke aku!</p>
+            <button class="btn-primary" onclick="startLoveTest()">MULAI SCAN</button>
+        </div>
+
+        <div id="step-2" class="meter-container">
+            <div class="heart-loader">❤️</div>
+            <div id="loading-text" style="color: #ff5c8a;">Menganalisis detak jantung...</div>
+            <div class="number-display" id="love-percent">0%</div>
+            <button class="btn-primary" id="next-btn" style="display:none;" onclick="goToQuiz()">Lanjut ➡️</button>
+        </div>
+
+        <div id="step-3" class="quiz-container">
+            <h1 id="quiz-title">Pertanyaan Penting! 🤔</h1>
+            <p id="quiz-desc">Berhubung kadar cinta kamu tinggi, besok mau gak aku traktir es krim?</p>
+            <div class="btn-group">
+                <button class="btn-primary" id="btn-yes" onclick="accepted()">Mau!</button>
+                <button id="btn-no" onclick="shrinkNoButton()">Gak</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- LOGIKA JAVASCRIPT ---
+        let currentPercent = 0;
+        let scaleYes = 1;
+        let scaleNo = 1;
+
+        // 1. Fungsi Menghitung Persentase Cinta
+        function startLoveTest() {
+            document.getElementById('step-1').style.display = 'none';
+            document.getElementById('step-2').style.display = 'block';
+
+            // Target persentase acak romantis (antara 95% sampai 100%)
+            const targetPercent = Math.floor(Math.random() * 6) + 95; 
+
+            let countInterval = setInterval(() => {
+                currentPercent++;
+                document.getElementById('love-percent').innerText = currentPercent + "%";
+
+                if (currentPercent >= targetPercent) {
+                    clearInterval(countInterval);
+                    document.getElementById('loading-text').innerText = "🚨 KADAR CINTA TERDETEKSI MAKSIMAL! 🚨";
+                    document.getElementById('loading-text').style.color = "#00ffcc";
+                    document.getElementById('next-btn').style.display = 'inline-block';
+                }
+            }, 30); // Kecepatan angka naik
+        }
+
+        // 2. Berpindah ke Halaman Pertanyaan
+        function goToQuiz() {
+            document.getElementById('step-2').style.display = 'none';
+            document.getElementById('step-3').style.display = 'block';
+        }
+
+        // 3. Logika Menghukum Tombol "Gak" jika diklik
+        function shrinkNoButton() {
+            const btnYes = document.getElementById('btn-yes');
+            const btnNo = document.getElementById('btn-no');
+
+            // Tombol "Mau" makin lama makin gede
+            scaleYes += 0.3;
+            btnYes.style.transform = `scale(${scaleYes})`;
+
+            // Tombol "Gak" makin lama makin ciut dan hilang
+            scaleNo -= 0.2;
+            if (scaleNo <= 0.2) {
+                btnNo.style.display = 'none'; // Hilang kalau terlalu kecil
+            } else {
+                btnNo.style.transform = `scale(${scaleNo})`;
+            }
+        }
+
+        // 4. Ketika Tombol "Mau" Diklik
+        function accepted() {
+            document.getElementById('quiz-title').innerText = "Deal! ❤️ 🥰";
+            document.getElementById('quiz-desc').innerText = "Pilihan yang pintar! Jangan lupa bersiap-siap, nanti aku kabarin lagi jamnya, ya!";
+            document.getElementById('btn-yes').style.display = 'none';
+            document.getElementById('btn-no').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
